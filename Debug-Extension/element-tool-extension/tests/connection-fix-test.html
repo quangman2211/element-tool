@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Fix Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            line-height: 1.6;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .element-to-select {
+            background: #f0f8ff;
+            padding: 10px;
+            margin: 10px 0;
+            border: 2px dashed #4169e1;
+            cursor: pointer;
+        }
+        .element-to-select:hover {
+            background: #e6f3ff;
+        }
+        .instructions {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="instructions">
+        <h2>Connection Fix Test Instructions</h2>
+        <ol>
+            <li>Open Chrome Extension Developer Tools (F12)</li>
+            <li>Open the side panel for this extension</li>
+            <li>Try to activate the element picker</li>
+            <li>The connection should now work without "Receiving end does not exist" error</li>
+            <li>Test clicking on the elements below to verify functionality</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h3>Test Elements for Selection</h3>
+        <div class="element-to-select" id="test-element-1">
+            <strong>Test Element 1</strong>
+            <p>This is a test element with ID "test-element-1"</p>
+        </div>
+        
+        <div class="element-to-select" class="special-class" data-test="element-2">
+            <strong>Test Element 2</strong>
+            <p>This element has a class "special-class" and data-test attribute</p>
+        </div>
+        
+        <ul class="element-to-select">
+            <li>List Item 1</li>
+            <li>List Item 2</li>
+            <li>List Item 3</li>
+        </ul>
+        
+        <button class="element-to-select" onclick="alert('Button clicked!')">
+            Clickable Button Element
+        </button>
+    </div>
+
+    <div class="test-section">
+        <h3>Content Script Status Check</h3>
+        <p>If the content script is properly loaded, you should see a console message when this page loads.</p>
+        <p>Open Developer Tools → Console to verify.</p>
+    </div>
+
+    <script>
+        // Test if content script is loaded
+        console.log('Test page loaded - Content script should be initialized');
+        
+        // Add some dynamic content for testing
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM Content Loaded - Extension should be able to access this page');
+        });
+    </script>
+</body>
+</html>

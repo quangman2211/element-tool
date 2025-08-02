@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chrome Extension Status Tests</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .test-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5a6fd8;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #5a6268;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .progress-container {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .results-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .summary-panel {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .summary-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #495057;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: 6px;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .stat-card.passed {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        }
+
+        .stat-card.failed {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+        }
+
+        .stat-card.total {
+            border-color: #17a2b8;
+            background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+        }
+
+        .stat-card.rate {
+            border-color: #ffc107;
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .suite-breakdown {
+            margin-top: 16px;
+        }
+
+        .suite-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .suite-item:last-child {
+            border-bottom: none;
+        }
+
+        .suite-name {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .suite-stats {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .details-panel {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .test-results {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .test-item {
+            background: white;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #e9ecef;
+        }
+
+        .test-item.passed {
+            border-left-color: #28a745;
+        }
+
+        .test-item.failed {
+            border-left-color: #dc3545;
+        }
+
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .test-name {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .test-status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .test-status.passed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .test-status.failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .test-suite {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 8px;
+        }
+
+        .test-details {
+            font-size: 12px;
+            color: #6c757d;
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .console-panel {
+            grid-column: 1 / -1;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .console-content {
+            background: #2d3748;
+            color: #e2e8f0;
+            border-radius: 6px;
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .console-line {
+            margin-bottom: 2px;
+            padding: 2px 0;
+        }
+
+        .console-line.info {
+            color: #63b3ed;
+        }
+
+        .console-line.success {
+            color: #68d391;
+        }
+
+        .console-line.error {
+            color: #fc8181;
+        }
+
+        .console-line.warning {
+            color: #f6e05e;
+        }
+
+        .console-timestamp {
+            color: #a0aec0;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .test-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Chrome Extension Status Tests</h1>
+            <p>Testing the "Ready" status fix implementation</p>
+        </div>
+        
+        <div class="content">
+            <div class="test-controls">
+                <button id="runAllTests" class="btn btn-primary">Run All Tests</button>
+                <button id="runStatusTests" class="btn btn-secondary">Status Accuracy Only</button>
+                <button id="runButtonTests" class="btn btn-secondary">Button State Only</button>
+                <button id="clearResults" class="btn btn-secondary">Clear Results</button>
+            </div>
+            
+            <div id="progressContainer" class="progress-container">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <div id="progressText" class="progress-text">Ready to run tests...</div>
+            </div>
+            
+            <div id="resultsContainer" class="results-container" style="display: none;">
+                <div class="summary-panel">
+                    <h3 class="summary-title">Test Summary</h3>
+                    <div class="summary-stats">
+                        <div id="totalStat" class="stat-card total">
+                            <div class="stat-number">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                        <div id="passedStat" class="stat-card passed">
+                            <div class="stat-number">0</div>
+                            <div class="stat-label">Passed</div>
+                        </div>
+                        <div id="failedStat" class="stat-card failed">
+                            <div class="stat-number">0</div>
+                            <div class="stat-label">Failed</div>
+                        </div>
+                        <div id="rateStat" class="stat-card rate">
+                            <div class="stat-number">0%</div>
+                            <div class="stat-label">Success Rate</div>
+                        </div>
+                    </div>
+                    
+                    <div class="suite-breakdown">
+                        <h4>Suite Breakdown</h4>
+                        <div id="suiteStats"></div>
+                    </div>
+                </div>
+                
+                <div class="details-panel">
+                    <h3 class="summary-title">Test Details</h3>
+                    <div id="testResults" class="test-results"></div>
+                </div>
+                
+                <div class="console-panel">
+                    <h3 class="summary-title">Console Output</h3>
+                    <div id="consoleOutput" class="console-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="status-tests.js"></script>
+    <script>
+        class TestRunner {
+            constructor() {
+                this.tester = new ExtensionStatusTester();
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                document.getElementById('runAllTests').addEventListener('click', () => this.runAllTests());
+                document.getElementById('runStatusTests').addEventListener('click', () => this.runStatusTests());
+                document.getElementById('runButtonTests').addEventListener('click', () => this.runButtonTests());
+                document.getElementById('clearResults').addEventListener('click', () => this.clearResults());
+            }
+
+            async runAllTests() {
+                this.showProgress();
+                this.disableButtons();
+                
+                try {
+                    const results = await this.tester.runAllTests();
+                    this.displayResults(results);
+                } catch (error) {
+                    console.error('Test execution failed:', error);
+                    this.displayError(error);
+                } finally {
+                    this.hideProgress();
+                    this.enableButtons();
+                }
+            }
+
+            async runStatusTests() {
+                this.showProgress();
+                this.disableButtons();
+                
+                try {
+                    this.tester.testResults = [];
+                    this.tester.consoleLog = [];
+                    await this.tester.testStatusAccuracy();
+                    const results = this.tester.generateTestReport();
+                    this.displayResults(results);
+                } catch (error) {
+                    console.error('Status tests failed:', error);
+                    this.displayError(error);
+                } finally {
+                    this.hideProgress();
+                    this.enableButtons();
+                }
+            }
+
+            async runButtonTests() {
+                this.showProgress();
+                this.disableButtons();
+                
+                try {
+                    this.tester.testResults = [];
+                    this.tester.consoleLog = [];
+                    await this.tester.testButtonStateManagement();
+                    const results = this.tester.generateTestReport();
+                    this.displayResults(results);
+                } catch (error) {
+                    console.error('Button tests failed:', error);
+                    this.displayError(error);
+                } finally {
+                    this.hideProgress();
+                    this.enableButtons();
+                }
+            }
+
+            showProgress() {
+                document.getElementById('progressContainer').style.display = 'block';
+                this.updateProgress(0, 'Starting tests...');
+            }
+
+            hideProgress() {
+                document.getElementById('progressContainer').style.display = 'none';
+            }
+
+            updateProgress(percentage, text) {
+                document.getElementById('progressFill').style.width = percentage + '%';
+                document.getElementById('progressText').textContent = text;
+            }
+
+            disableButtons() {
+                document.querySelectorAll('.btn').forEach(btn => {
+                    btn.disabled = true;
+                });
+            }
+
+            enableButtons() {
+                document.querySelectorAll('.btn').forEach(btn => {
+                    btn.disabled = false;
+                });
+            }
+
+            displayResults(results) {
+                document.getElementById('resultsContainer').style.display = 'grid';
+                
+                // Update summary statistics
+                const summary = results.summary;
+                document.querySelector('#totalStat .stat-number').textContent = summary.total;
+                document.querySelector('#passedStat .stat-number').textContent = summary.passed;
+                document.querySelector('#failedStat .stat-number').textContent = summary.failed;
+                document.querySelector('#rateStat .stat-number').textContent = summary.successRate + '%';
+                
+                // Update suite breakdown
+                const suiteStats = document.getElementById('suiteStats');
+                suiteStats.innerHTML = '';
+                Object.entries(summary.suites).forEach(([suite, stats]) => {
+                    const suiteItem = document.createElement('div');
+                    suiteItem.className = 'suite-item';
+                    suiteItem.innerHTML = `
+                        <span class="suite-name">${suite}</span>
+                        <span class="suite-stats">${stats.passed}/${stats.total} (${stats.successRate}%)</span>
+                    `;
+                    suiteStats.appendChild(suiteItem);
+                });
+                
+                // Update test details
+                const testResults = document.getElementById('testResults');
+                testResults.innerHTML = '';
+                results.results.forEach(result => {
+                    const testItem = document.createElement('div');
+                    testItem.className = `test-item ${result.passed ? 'passed' : 'failed'}`;
+                    
+                    let details = '';
+                    if (!result.passed) {
+                        if (result.error) {
+                            details = `Error: ${result.error}`;
+                        } else {
+                            details = `Expected: ${JSON.stringify(result.expected, null, 2)}\nActual: ${JSON.stringify(result.actual, null, 2)}`;
+                        }
+                    }
+                    
+                    testItem.innerHTML = `
+                        <div class="test-header">
+                            <span class="test-name">${result.test}</span>
+                            <span class="test-status ${result.passed ? 'passed' : 'failed'}">
+                                ${result.passed ? 'passed' : 'failed'}
+                            </span>
+                        </div>
+                        <div class="test-suite">${result.suite}</div>
+                        ${details ? `<div class="test-details">${details}</div>` : ''}
+                    `;
+                    testResults.appendChild(testItem);
+                });
+                
+                // Update console output
+                const consoleOutput = document.getElementById('consoleOutput');
+                consoleOutput.innerHTML = '';
+                results.console.forEach(log => {
+                    const logLine = document.createElement('div');
+                    logLine.className = `console-line ${log.type}`;
+                    logLine.innerHTML = `
+                        <span class="console-timestamp">${new Date(log.timestamp).toLocaleTimeString()}</span>
+                        ${log.message}
+                    `;
+                    consoleOutput.appendChild(logLine);
+                });
+                
+                consoleOutput.scrollTop = consoleOutput.scrollHeight;
+            }
+
+            displayError(error) {
+                document.getElementById('resultsContainer').style.display = 'grid';
+                document.getElementById('testResults').innerHTML = `
+                    <div class="test-item failed">
+                        <div class="test-header">
+                            <span class="test-name">Test Execution Error</span>
+                            <span class="test-status failed">error</span>
+                        </div>
+                        <div class="test-details">${error.message}</div>
+                    </div>
+                `;
+            }
+
+            clearResults() {
+                document.getElementById('resultsContainer').style.display = 'none';
+                this.tester.testResults = [];
+                this.tester.consoleLog = [];
+            }
+        }
+
+        // Initialize the test runner when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new TestRunner();
+        });
+    </script>
+</body>
+</html>

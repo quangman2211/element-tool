@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Element Tool - Options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Element Tool Settings</h1>
+      <p>Configure your element processing preferences</p>
+    </header>
+
+    <main class="main">
+      <section class="section">
+        <h2>Selector Generation</h2>
+        <div class="setting-group">
+          <label class="setting">
+            <span class="setting-label">Preferred Selector Type</span>
+            <select id="preferredSelectorType" class="setting-input">
+              <option value="auto">Auto (Best Match)</option>
+              <option value="id">ID Selector</option>
+              <option value="class">Class Selector</option>
+              <option value="css">CSS Selector</option>
+              <option value="xpath">XPath</option>
+              <option value="data">Data Attributes</option>
+            </select>
+            <span class="setting-description">Default method for generating element selectors</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Include nth-child</span>
+            <input type="checkbox" id="includeNthChild" class="setting-input">
+            <span class="setting-description">Add nth-child selectors for more specificity</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Use shortest path</span>
+            <input type="checkbox" id="useShortestPath" class="setting-input" checked>
+            <span class="setting-description">Generate the shortest possible selector path</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Avoid dynamic classes</span>
+            <input type="text" id="avoidClasses" class="setting-input" placeholder="ng-, css-, v-">
+            <span class="setting-description">Class prefixes to avoid (comma-separated)</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Element Highlighting</h2>
+        <div class="setting-group">
+          <label class="setting">
+            <span class="setting-label">Highlight Color</span>
+            <input type="color" id="highlightColor" class="setting-input" value="#ff6b6b">
+            <span class="setting-description">Color for element highlighting</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Highlight Opacity</span>
+            <input type="range" id="highlightOpacity" class="setting-input" min="0" max="100" value="20">
+            <span class="setting-value" id="highlightOpacityValue">20%</span>
+            <span class="setting-description">Background opacity for highlighted elements</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Show tooltips</span>
+            <input type="checkbox" id="showTooltips" class="setting-input" checked>
+            <span class="setting-description">Display element information on hover</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Auto-remove highlights</span>
+            <input type="number" id="autoRemoveDelay" class="setting-input" min="0" max="60" value="5">
+            <span class="setting-description">Seconds before highlights auto-remove (0 = never)</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Analysis Settings</h2>
+        <div class="setting-group">
+          <label class="setting">
+            <span class="setting-label">Analysis depth limit</span>
+            <input type="number" id="analysisDepthLimit" class="setting-input" min="1" max="20" value="10">
+            <span class="setting-description">Maximum DOM depth to analyze</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Element count limit</span>
+            <input type="number" id="elementCountLimit" class="setting-input" min="100" max="10000" value="1000">
+            <span class="setting-description">Maximum elements to analyze in detail</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Include hidden elements</span>
+            <input type="checkbox" id="includeHiddenElements" class="setting-input">
+            <span class="setting-description">Include display:none and visibility:hidden elements</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Performance monitoring</span>
+            <input type="checkbox" id="performanceMonitoring" class="setting-input" checked>
+            <span class="setting-description">Track analysis performance metrics</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Keyboard Shortcuts</h2>
+        <div class="setting-group">
+          <label class="setting">
+            <span class="setting-label">Toggle element picker</span>
+            <input type="text" id="pickerShortcut" class="setting-input" value="Alt+E" readonly>
+            <span class="setting-description">Keyboard shortcut to activate/deactivate picker</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Escape to cancel</span>
+            <input type="checkbox" id="escapeToCancel" class="setting-input" checked>
+            <span class="setting-description">Use Escape key to cancel current operation</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Export Settings</h2>
+        <div class="setting-group">
+          <label class="setting">
+            <span class="setting-label">Default export format</span>
+            <select id="defaultExportFormat" class="setting-input">
+              <option value="json">JSON</option>
+              <option value="csv">CSV</option>
+              <option value="xml">XML</option>
+            </select>
+            <span class="setting-description">Default format for data exports</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Include timestamps</span>
+            <input type="checkbox" id="includeTimestamps" class="setting-input" checked>
+            <span class="setting-description">Add timestamps to exported data</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Include page metadata</span>
+            <input type="checkbox" id="includePageMetadata" class="setting-input" checked>
+            <span class="setting-description">Include URL, title, and page info in exports</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Advanced Settings</h2>
+        <div class="setting-group">
+          <label class="setting">
+            <span class="setting-label">Debug mode</span>
+            <input type="checkbox" id="debugMode" class="setting-input">
+            <span class="setting-description">Enable detailed console logging</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Experimental features</span>
+            <input type="checkbox" id="experimentalFeatures" class="setting-input">
+            <span class="setting-description">Enable experimental and beta features</span>
+          </label>
+
+          <label class="setting">
+            <span class="setting-label">Auto-update checks</span>
+            <input type="checkbox" id="autoUpdateChecks" class="setting-input" checked>
+            <span class="setting-description">Check for extension updates automatically</span>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="button-group">
+        <button id="saveSettings" class="btn btn-primary">Save Settings</button>
+        <button id="resetSettings" class="btn btn-secondary">Reset to Defaults</button>
+        <button id="exportSettings" class="btn btn-secondary">Export Settings</button>
+        <button id="importSettings" class="btn btn-secondary">Import Settings</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display: none;">
+      
+      <div class="status" id="status"></div>
+      
+      <div class="footer-info">
+        <p>Element Tool Extension v1.0.0</p>
+        <p><a href="#" id="helpLink">Help & Documentation</a> | <a href="#" id="reportIssue">Report Issue</a></p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
